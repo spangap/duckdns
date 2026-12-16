@@ -235,11 +235,18 @@ void DuckdnsService::onInit() {
         storageSet("dns.txtrecord.capable", 1);
     static auto w = [](const char* d, size_t l) { cliPrintf("%.*s", (int)l, d); };
     cliRegisterCmd("duckdns update", [](const char* a) {
+        if (strcmp(a, "help") == 0) return;
         if (cliWantsHelp(a)) { cliPrintf("%-*s force DNS update\n", CLI_HELP_COL, "duckdns update"); return; }
         duckdnsUpdate();
     });
     cliRegisterCmd("duckdns", [](const char* a) {
-        if (cliWantsHelp(a)) { cliPrintf("%-*s Duck DNS status\n", CLI_HELP_COL, "duckdns"); return; }
+        if (strcmp(a, "help") == 0) { cliPrintf("%-*s Duck DNS status; update\n", CLI_HELP_COL, "duckdns [update]"); return; }
+        if (cliWantsHelp(a)) {
+            cliPrintf("usage: duckdns [update]\n");
+            cliPrintf("  (no args)   domain, last IP sent, last update result\n");
+            cliPrintf("  update      force an immediate A-record update (cron runs it every 15 min)\n");
+            return;
+        }
         duckdnsStatus(w);
     });
 }
